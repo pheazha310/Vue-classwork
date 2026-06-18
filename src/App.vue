@@ -1,280 +1,144 @@
 <template>
-  <div class="page">
-    <section class="hero">
-      <p class="eyebrow">Vue.js Practice Exercise</p>
-      <h1>Student Directory</h1>
-      <p class="lead">
-        This project demonstrates component communication with props, emit, and slots.
-      </p>
-
-      <div class="toolbar">
-        <label class="search">
-          <span>Search Student</span>
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search by name or major"
-          />
-        </label>
-
-        <div class="stats" aria-label="student counts">
-          <div class="stat">
-            <strong>{{ filteredStudents.length }}</strong>
-            <span>Shown</span>
-          </div>
-          <div class="stat">
-            <strong>{{ students.length }}</strong>
-            <span>Total Students</span>
-          </div>
-          <div class="stat">
-            <strong>{{ favoriteIds.length }}</strong>
-            <span>Favorites</span>
-          </div>
-        </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Vue Router Practice</p>
+        <h1>CineCatalog</h1>
       </div>
-    </section>
 
-    <StudentList
-      :students="filteredStudents"
-      :favorite-ids="favoriteIds"
-      @view-detail="selectedStudent = $event"
-      @toggle-favorite="toggleFavorite"
-      @delete-student="deleteStudent"
-    />
+      <nav class="nav" aria-label="Primary">
+        <RouterLink to="/" class="nav-link">Home</RouterLink>
+        <RouterLink to="/movies" class="nav-link">Movies</RouterLink>
+        <RouterLink to="/watchlist" class="nav-link">Watchlist</RouterLink>
+      </nav>
 
-    <StudentDetail
-      v-if="selectedStudent"
-      :student="selectedStudent"
-      @close="selectedStudent = null"
-    />
+      <button class="auth-button" type="button" @click="toggleAuth">
+        {{ authButtonLabel }}
+      </button>
+    </header>
+
+    <main class="page">
+      <RouterView />
+    </main>
   </div>
 </template>
 
-<script setup>
-import { computed, ref } from 'vue'
-import StudentDetail from './components/StudentDetail.vue'
-import StudentList from './components/StudentList.vue'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, RouterView } from 'vue-router'
+import { auth } from '@/auth'
 
-const students = ref([
-  {
-    id: 1,
-    name: 'Dara',
-    age: 20,
-    major: 'Web Development',
-    image: 'https://i.pravatar.cc/150?img=1',
-  },
-  {
-    id: 2,
-    name: 'Sokha',
-    age: 21,
-    major: 'Networking',
-    image: 'https://i.pravatar.cc/150?img=2',
-  },
-  {
-    id: 3,
-    name: 'Vanna',
-    age: 19,
-    major: 'Graphic Design',
-    image: 'https://i.pravatar.cc/150?img=3',
-  },
-  {
-    id: 4,
-    name: 'Nita',
-    age: 22,
-    major: 'Software Engineering',
-    image: 'https://i.pravatar.cc/150?img=4',
-  },
-])
+const authButtonLabel = computed(() => (auth.isLoggedIn ? 'Log out' : 'Log in'))
 
-const searchQuery = ref('')
-const selectedStudent = ref(null)
-const favoriteIds = ref([2])
-
-const filteredStudents = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-
-  if (!query) {
-    return students.value
-  }
-
-  return students.value.filter((student) => {
-    return (
-      student.name.toLowerCase().includes(query) ||
-      student.major.toLowerCase().includes(query)
-    )
-  })
-})
-
-function toggleFavorite(studentId) {
-  if (favoriteIds.value.includes(studentId)) {
-    favoriteIds.value = favoriteIds.value.filter((id) => id !== studentId)
-    return
-  }
-
-  favoriteIds.value = [...favoriteIds.value, studentId]
-}
-
-function deleteStudent(studentId) {
-  const student = students.value.find((item) => item.id === studentId)
-  if (!student) {
-    return
-  }
-
-  if (!confirm(`Delete ${student.name}?`)) {
-    return
-  }
-
-  students.value = students.value.filter((item) => item.id !== studentId)
-  favoriteIds.value = favoriteIds.value.filter((id) => id !== studentId)
-
-  if (selectedStudent.value?.id === studentId) {
-    selectedStudent.value = null
-  }
+function toggleAuth() {
+  auth.isLoggedIn = !auth.isLoggedIn
 }
 </script>
 
-<style>
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
+<style scoped>
+.app-shell {
   min-height: 100vh;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
-  color: #132238;
-  background:
-    radial-gradient(circle at top left, rgba(100, 117, 255, 0.18), transparent 30%),
-    radial-gradient(circle at top right, rgba(0, 168, 132, 0.14), transparent 26%),
-    linear-gradient(180deg, #f7f9ff 0%, #edf3f8 100%);
+  padding: 24px;
 }
 
-#app {
-  min-height: 100vh;
-}
-
-.page {
-  width: min(1120px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 56px 0 72px;
-}
-
-.hero {
+.topbar {
   display: grid;
-  gap: 12px;
-  margin-bottom: 28px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 20px;
+  align-items: center;
+  width: min(1120px, 100%);
+  margin: 0 auto 28px;
+  padding: 20px 24px;
+  border: 1px solid rgba(18, 31, 54, 0.1);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 20px 48px rgba(20, 28, 45, 0.08);
+  backdrop-filter: blur(14px);
 }
 
 .eyebrow {
-  margin: 0;
-  font-size: 0.78rem;
+  margin: 0 0 4px;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #4d63ff;
+  color: #c2410c;
 }
 
-.hero h1 {
+h1 {
   margin: 0;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  line-height: 1.02;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1;
   letter-spacing: -0.05em;
 }
 
-.lead {
-  margin: 0;
-  max-width: 62ch;
-  color: #546375;
-  line-height: 1.6;
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
 }
 
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: end;
-  margin-top: 12px;
-}
-
-.search {
-  display: grid;
-  gap: 8px;
-  max-width: 460px;
-}
-
-.search span {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #334155;
-}
-
-.search input {
-  width: 100%;
-  border: 1px solid rgba(19, 34, 56, 0.12);
-  border-radius: 14px;
-  padding: 14px 16px;
-  font: inherit;
-  background: rgba(255, 255, 255, 0.85);
+.nav-link {
+  padding: 10px 14px;
+  border-radius: 999px;
+  text-decoration: none;
   color: #132238;
-  box-shadow: 0 12px 34px rgba(19, 34, 56, 0.06);
-  outline: none;
+  background: rgba(18, 31, 54, 0.04);
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 
-.search input:focus {
-  border-color: rgba(77, 99, 255, 0.5);
-  box-shadow: 0 0 0 4px rgba(77, 99, 255, 0.12);
+.nav-link:hover {
+  transform: translateY(-1px);
+  background: rgba(194, 65, 12, 0.1);
+  color: #9a3412;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(90px, 1fr));
-  gap: 12px;
+.nav-link.router-link-active,
+.nav-link.router-link-exact-active {
+  background: linear-gradient(135deg, #c2410c, #f97316);
+  color: #fff;
 }
 
-.stat {
-  min-width: 108px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 12px 34px rgba(19, 34, 56, 0.06);
-  backdrop-filter: blur(10px);
+.auth-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
 }
 
-.stat strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 1.35rem;
+.page {
+  width: min(1120px, 100%);
+  margin: 0 auto;
 }
 
-.stat span {
-  font-size: 0.78rem;
-  color: #64748b;
-  letter-spacing: 0.02em;
-}
-
-@media (max-width: 760px) {
-  .toolbar {
+@media (max-width: 900px) {
+  .topbar {
     grid-template-columns: 1fr;
+    justify-items: start;
   }
 
-  .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .nav {
+    justify-content: flex-start;
   }
 }
 
-@media (max-width: 520px) {
-  .page {
-    width: min(100% - 20px, 1120px);
-    padding-top: 32px;
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 14px;
   }
 
-  .stats {
-    grid-template-columns: 1fr;
+  .topbar {
+    padding: 18px;
+    border-radius: 20px;
   }
 }
 </style>

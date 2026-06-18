@@ -1,0 +1,1 @@
+import{S as e,_ as t,f as n,g as r,r as i,u as a}from"./index-Dmfhf_Wx.js";var o={class:`tab-content`},s=i(r({__name:`MovieOverview`,props:{movie:{}},setup(r){return(i,s)=>(t(),n(`article`,o,[s[0]||=a(`h3`,null,`Overview`,-1),a(`p`,null,e(r.movie.overview),1)]))}}),[[`__scopeId`,`data-v-83d5460c`]]);export{s as default};
