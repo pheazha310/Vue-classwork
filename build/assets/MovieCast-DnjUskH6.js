@@ -1,1 +1,0 @@
-import{S as e,_ as t,c as n,f as r,g as i,r as a,u as o,v as s}from"./index-Dmfhf_Wx.js";var c={class:`tab-content`},l=a(i({__name:`MovieCast`,props:{movie:{}},setup(i){return(a,l)=>(t(),r(`article`,c,[l[0]||=o(`h3`,null,`Cast`,-1),o(`ul`,null,[(t(!0),r(n,null,s(i.movie.cast,n=>(t(),r(`li`,{key:n},e(n),1))),128))])]))}}),[[`__scopeId`,`data-v-9c4d8453`]]);export{l as default};

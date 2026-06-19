@@ -1,79 +1,34 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getMovieById } from '@/data/movies'
-import { auth } from '@/auth'
+import HomePage    from '@/views/HomePage.vue'
+import AboutPage   from '@/views/AboutPage.vue'
+import ContactPage   from '@/views/ContactPage.vue'
 
-const router = createRouter({
-  history: createWebHistory(),
-  scrollBehavior() {
-    return { top: 0 }
+export const routes = [
+  {
+    path:      '/',
+    name:      'home',
+    component: HomePage,
   },
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: () => import('@/views/HomeView.vue'),
-    },
-    {
-      path: '/movies',
-      name: 'movies',
-      component: () => import('@/views/MoviesView.vue'),
-    },
-    {
-      path: '/movies/:id',
-      name: 'movie-detail',
-      component: () => import('@/views/MovieDetailView.vue'),
-      beforeEnter: (to) => {
-        const movieId = Number(to.params.id)
+  {
+    path:      '/about',
+    name:      'about',
+    component: AboutPage,
+  },
+  {
+    path:      '/contact',
+    name:      'contact',
+    component: ContactPage,
+  },
+  {
+    // Catch-all 404 — must be last
+    path:      '/:pathMatch(.*)*',
+    name:      'not-found',
+    component: () => import('@/views/NotFound.vue'),
+  },
+]
 
-        if (!Number.isFinite(movieId) || !getMovieById(movieId)) {
-          return {
-            name: 'not-found',
-            params: { pathMatch: ['movies', String(to.params.id)] },
-          }
-        }
-
-        return true
-      },
-      props: true,
-      children: [
-        {
-          path: '',
-          redirect: { name: 'movie-overview' },
-        },
-        {
-          path: 'overview',
-          name: 'movie-overview',
-          component: () => import('@/components/MovieOverview.vue'),
-          props: true,
-        },
-        {
-          path: 'cast',
-          name: 'movie-cast',
-          component: () => import('@/components/MovieCast.vue'),
-          props: true,
-        },
-      ],
-    },
-    {
-      path: '/watchlist',
-      name: 'watchlist',
-      component: () => import('@/views/WatchlistView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: () => import('@/views/NotFoundView.vue'),
-    },
-  ],
+export const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
 })
 
-router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    return { name: 'home' }
-  }
-
-  return true
-})
-
-export default router
