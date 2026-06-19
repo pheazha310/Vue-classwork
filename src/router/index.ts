@@ -1,29 +1,36 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomePage    from '@/views/HomePage.vue'
-import AboutPage   from '@/views/AboutPage.vue'
-import ContactPage   from '@/views/ContactPage.vue'
+import HomePage from '@/views/HomePage.vue'
+import AboutPage from '@/views/AboutPage.vue'
+import ProjectsPage from '@/views/ProjectsPage.vue'
+import ProjectDetailPage from '@/views/ProjectDetailPage.vue'
+import NotFound from '@/views/NotFound.vue'
 
 export const routes = [
   {
-    path:      '/',
-    name:      'home',
+    path: '/',
+    name: 'home',
     component: HomePage,
   },
   {
-    path:      '/about',
-    name:      'about',
+    path: '/about',
+    name: 'about',
     component: AboutPage,
   },
   {
-    path:      '/contact',
-    name:      'contact',
-    component: ContactPage,
+    path: '/projects',
+    name: 'projects',
+    component: ProjectsPage,
   },
   {
-    // Catch-all 404 — must be last
-    path:      '/:pathMatch(.*)*',
-    name:      'not-found',
-    component: () => import('@/views/NotFound.vue'),
+    path: '/projects/:id',
+    name: 'project-detail',
+    component: ProjectDetailPage,
+  },
+  {
+    // Catch-all 404 must be last.
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: NotFound,
   },
 ]
 
@@ -31,4 +38,3 @@ export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
-
